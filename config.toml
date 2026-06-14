@@ -1,0 +1,15 @@
+# Parametros de estrategia do Argus
+
+[market]
+symbol = "EURUSD"
+bias_timeframe = "H1"
+zone_timeframe = "M15"
+sniper_timeframe = "M1"   # configuravel entre M1 e M5
+
+[risk]
+percent_per_trade = 1.0   # % do capital arriscado por trade
+min_rr = 2.0              # razao risco/retorno minima para abrir
+
+[funnel]
+approval_ttl_min = 60     # validade da aprovacao do filtro macro, em minutos
+veto_window_min = 30      # +/- minutos em torno de evento de alto impacto

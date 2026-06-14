@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+.env
+logs/
+
+# Cache de candles em disco
+data/
