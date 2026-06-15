@@ -21,6 +21,7 @@ dev = [
     "pytest",
     "pytest-sugar",
     "ruff",
+    "taskipy>=1.14.1",
 ]
 
 [build-system]
@@ -29,6 +30,12 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/argus"]
+
+[tool.taskipy.tasks]
+lint = "ruff check ."
+format = "ruff format ."
+test = "coverage run -m pytest && coverage report"
+check = "argus check"
 
 [tool.ruff]
 line-length = 120

@@ -11,6 +11,7 @@ wheels/
 
 .env
 logs/
+.coverage
 
 # Cache de candles em disco
 data/
