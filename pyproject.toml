@@ -36,6 +36,7 @@ packages = ["src/argus"]
 lint = "ruff check ."
 format = "ruff format ."
 test = "coverage run -m pytest && coverage report"
+pre-commit = "task format && task lint && task test"
 check = "argus check"
 
 [tool.ruff]

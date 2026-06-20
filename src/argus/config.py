@@ -91,7 +91,7 @@ def load_config(toml_path: str | Path = "config.toml", env_path: str | Path = ".
     raw_login = _require_env("MT5_LOGIN")
     if not raw_login.isdigit():
         raise ConfigError(f"MT5_LOGIN must be numeric, got: {raw_login!r}")
-    
+
     secrets = Secrets(
         mt5_login=int(raw_login),
         mt5_password=_require_env("MT5_PASSWORD"),

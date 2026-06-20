@@ -27,6 +27,6 @@ def test_check_fails_with_mt5_error_exit_code(valid_config_dir):
     client = FakeMT5(init_ok=False)
 
     code = run_check(client=client)
-    
+
     assert code == EXIT_MT5_ERROR
     assert code != EXIT_OK

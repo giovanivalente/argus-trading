@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 import pytest
+from pandas import DataFrame
 
 from argus.config import Secrets
 
@@ -59,6 +60,77 @@ class FakeMT5:
 
     def shutdown(self) -> None:
         self.shutdown_called = True
+
+
+def make_candles(start: str, periods: int, freq_min: int, base_price: float = 1.10) -> DataFrame:
+    """Monta uma serie sintetica de candles com timestamps controlados."""
+    import pandas as pd
+
+    times = pd.date_range(start=start, periods=periods, freq=f"{freq_min}min", tz="UTC")
+    opens = [base_price + i * 0.0001 for i in range(periods)]
+    return pd.DataFrame(
+        {
+            "time": times,
+            "open": opens,
+            "high": [o + 0.0002 for o in opens],
+            "low": [o - 0.0002 for o in opens],
+            "close": [o + 0.0001 for o in opens],
+            "tick_volume": [100 + i for i in range(periods)],
+        }
+    )
+
+
+def _df_to_rates(frame):
+    """Converte um DataFrame de candles no array estruturado que o MT5 devolve."""
+    import numpy as np
+
+    epoch = frame["time"].map(lambda t: int(t.timestamp()))
+    rates = np.empty(
+        len(frame),
+        dtype=[
+            ("time", "i8"),
+            ("open", "f8"),
+            ("high", "f8"),
+            ("low", "f8"),
+            ("close", "f8"),
+            ("tick_volume", "i8"),
+        ],
+    )
+    rates["time"] = epoch.to_numpy()
+    for col in ("open", "high", "low", "close", "tick_volume"):
+        rates[col] = frame[col].to_numpy()
+    return rates
+
+
+class FakeCandleSource:
+    TIMEFRAME_H1 = 16385
+    TIMEFRAME_M15 = 15
+    TIMEFRAME_M5 = 5
+    TIMEFRAME_M1 = 1
+
+    _NAME_TO_CONST = {
+        "H1": TIMEFRAME_H1,
+        "M15": TIMEFRAME_M15,
+        "M5": TIMEFRAME_M5,
+        "M1": TIMEFRAME_M1,
+    }
+
+    def __init__(self, series_by_timeframe: dict, *, fail: bool = False):
+        self.calls = 0
+        self.fail = fail
+        self._rates_by_const = {}
+        for timeframe, frame in series_by_timeframe.items():
+            self._rates_by_const[self._NAME_TO_CONST[timeframe]] = _df_to_rates(frame)
+
+    def copy_rates_from_pos(self, symbol: str, timeframe: int, start_pos: int, count: int):
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("connection lost")
+        rates = self._rates_by_const.get(timeframe)
+        if rates is None:
+            return None
+        # pos 0 = mais recente; devolve os `count` ultimos, em ordem crescente.
+        return rates[-count:] if count else rates
 
 
 @pytest.fixture
